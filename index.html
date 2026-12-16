@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GATE-Style Practice Platform</title>
+<style>
+:root{
+  --bg:#0b0f17; --bg2:#111827; --card:#161e2d; --card2:#1c2536;
+  --border:#2a3548; --text:#e5e9f0; --muted:#8b96a8; --accent:#6d8dff;
+  --accent2:#8b5cf6; --green:#22c55e; --red:#ef4444; --yellow:#eab308;
+  --blue:#3b82f6; --gray:#4b5563; --radius:14px;
+  --shadow:0 8px 24px rgba(0,0,0,0.35);
+}
+[data-theme="light"]{
+  --bg:#f3f5f9; --bg2:#ffffff; --card:#ffffff; --card2:#f8fafc;
+  --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --accent:#4f6ef7;
+  --accent2:#7c3aed; --shadow:0 8px 24px rgba(15,23,42,0.08);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--text); min-height:100vh; transition:background .2s,color .2s;
+}
+a{color:inherit;}
+button{font-family:inherit; cursor:pointer;}
+::-webkit-scrollbar{width:10px; height:10px;}
+::-webkit-scrollbar-thumb{background:var(--border); border-radius:8px;}
+
+.topbar{
+  position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between;
+  padding:14px 24px; background:rgba(10,14,22,0.8); backdrop-filter:blur(10px); border-bottom:1px solid var(--border);
+}
+[data-theme="light"] .topbar{background:rgba(255,255,255,0.85);}
+.brand{display:flex; align-items:center; gap:10px; font-weight:800; font-size:18px;}
+.brand .logo{
+  width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent2)); font-size:16px; color:#fff;
+}
+.nav{display:flex; gap:6px; flex-wrap:wrap;}
+.nav button{
+  background:transparent; border:1px solid transparent; color:var(--muted); padding:8px 12px; border-radius:10px; font-size:13px; font-weight:600;
+}
+.nav button.active, .nav button:hover{background:var(--card2); color:var(--text); border-color:var(--border);}
+.icon-btn{
+  background:var(--card2); border:1px solid var(--border); color:var(--text); width:38px; height:38px; border-radius:10px; font-size:16px;
+  display:flex; align-items:center; justify-content:center;
+}
+
+.container{max-width:1200px; margin:0 auto; padding:28px 24px 80px;}
+.hero h1{font-size:26px; font-weight:800; margin-bottom:6px;}
+.hero p{color:var(--muted); font-size:14px; margin-bottom:24px;}
+
+.stats-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:14px; margin-bottom:32px;}
+.stat-card{
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow);
+}
+.stat-card .val{font-size:22px; font-weight:800;}
+.stat-card .lbl{font-size:12px; color:var(--muted); margin-top:4px;}
+
+.section-title{display:flex; align-items:center; justify-content:space-between; margin:32px 0 14px;}
+.section-title h2{font-size:18px; font-weight:800;}
+.section-title .link{font-size:13px; color:var(--accent); font-weight:700; background:none; border:none;}
+
+.topic-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px;}
+.topic-card{
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow);
+  display:flex; flex-direction:column; gap:10px; transition:transform .15s, border-color .15s;
+}
+.topic-card:hover{transform:translateY(-2px); border-color:var(--accent);}
+.topic-card .topnum{font-size:11px; color:var(--muted); font-weight:700; letter-spacing:.5px;}
+.topic-card h3{font-size:16px; font-weight:800;}
+.topic-card .meta{font-size:12px; color:var(--muted);}
+.progress-bar{height:8px; background:var(--card2); border-radius:8px; overflow:hidden; border:1px solid var(--border);}
+.progress-bar > div{height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.topic-card .row{display:flex; justify-content:space-between; font-size:12px; color:var(--muted);}
+.btn{
+  background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; border:none; padding:10px 14px;
+  border-radius:10px; font-weight:700; font-size:13px;
+}
+.btn.secondary{background:var(--card2); color:var(--text); border:1px solid var(--border);}
+.btn.danger{background:var(--red); }
+.btn.block{width:100%;}
+.btn:disabled{opacity:.5; cursor:not-allowed;}
+
+.card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow);}
+.grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:700px){.grid-2{grid-template-columns:1fr;}}
+
+.radio-group, .opts{display:flex; gap:8px; flex-wrap:wrap;}
+.chip{
+  background:var(--card2); border:1px solid var(--border); padding:8px 14px; border-radius:999px; font-size:13px; font-weight:600; color:var(--muted);
+}
+.chip.selected{background:var(--accent); color:#fff; border-color:var(--accent);}
+label.field{display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:8px; text-transform:uppercase; letter-spacing:.4px;}
+input[type=number], input[type=text]{
+  background:var(--card2); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:10px; font-size:14px; width:100%;
+}
+
+/* Test runner layout */
+.test-layout{display:grid; grid-template-columns:1fr 300px; gap:18px;}
+@media (max-width:900px){.test-layout{grid-template-columns:1fr;}}
+.qcard{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow);}
+.qtop{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;}
+.badge{background:var(--card2); border:1px solid var(--border); padding:4px 10px; border-radius:8px; font-size:11px; font-weight:800; color:var(--accent);}
+.qtext{font-size:16px; line-height:1.6; margin-bottom:18px; white-space:pre-wrap;}
+.option{
+  display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px;
+  background:var(--card2); font-size:14px;
+}
+.option:hover{border-color:var(--accent);}
+.option.chosen{border-color:var(--accent); background:rgba(109,141,255,0.12);}
+.option input{accent-color:var(--accent); width:16px; height:16px;}
+.option .oid{font-weight:800; color:var(--muted); min-width:18px;}
+
+.qactions{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;}
+
+.palette-card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow); height:fit-content;}
+.timer{font-size:22px; font-weight:800; text-align:center; padding:10px; background:var(--card2); border-radius:10px; margin-bottom:14px; border:1px solid var(--border);}
+.timer.low{color:var(--red);}
+.palette-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-bottom:14px;}
+.pnum{
+  aspect-ratio:1; border-radius:8px; border:1px solid var(--border); font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center;
+  background:var(--gray); color:#fff; opacity:.55;
+}
+.pnum.visited{background:var(--card2); color:var(--text); opacity:1;}
+.pnum.answered{background:var(--green); color:#fff; opacity:1;}
+.pnum.marked{background:var(--yellow); color:#111; opacity:1;}
+.pnum.current{outline:2px solid var(--accent); opacity:1;}
+.pnum.correct{background:var(--green); color:#fff; opacity:1;}
+.pnum.incorrect{background:var(--red); color:#fff; opacity:1;}
+.legend{font-size:11px; color:var(--muted); display:flex; flex-direction:column; gap:6px; margin-bottom:14px;}
+.legend span{display:inline-flex; align-items:center; gap:6px;}
+.dot{width:10px; height:10px; border-radius:3px; display:inline-block;}
+
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; z-index:100; padding:20px;
+}
+.modal{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:24px; max-width:420px; width:100%; box-shadow:var(--shadow);}
+.modal h3{margin-bottom:10px; font-size:17px;}
+.modal p{color:var(--muted); font-size:14px; margin-bottom:18px; line-height:1.5;}
+.modal .actions{display:flex; gap:10px; justify-content:flex-end;}
+
+.result-hero{text-align:center; padding:30px 20px;}
+.result-hero .score{font-size:40px; font-weight:900; background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.result-hero .msg{color:var(--muted); margin-top:10px; font-size:14px; max-width:480px; margin-left:auto; margin-right:auto;}
+
+.qreview{border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; background:var(--card2);}
+.qreview .head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;}
+.status-ok{color:var(--green); font-weight:800;}
+.status-bad{color:var(--red); font-weight:800;}
+.status-skip{color:var(--muted); font-weight:800;}
+
+.filters{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;}
+.bar-row{display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:13px;}
+.bar-row .lbl{width:150px; flex-shrink:0; color:var(--muted);}
+.bar-track{flex:1; height:10px; background:var(--card2); border-radius:8px; overflow:hidden; border:1px solid var(--border);}
+.bar-fill{height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2));}
+.bar-pct{width:44px; text-align:right; font-weight:700; font-size:12px;}
+
+table{width:100%; border-collapse:collapse; font-size:13px;}
+th,td{text-align:left; padding:10px 8px; border-bottom:1px solid var(--border);}
+th{color:var(--muted); font-size:11px; text-transform:uppercase;}
+tr:hover td{background:var(--card2);}
+
+.footer-note{margin-top:40px; padding:16px; border:1px dashed var(--border); border-radius:12px; font-size:12px; color:var(--muted); line-height:1.6;}
+.empty{text-align:center; color:var(--muted); padding:40px 20px; font-size:14px;}
+</style>
+</head>
+<body data-theme="dark">
+
+<div class="topbar">
+  <div class="brand"><div class="logo">G</div> GATE-Style Practice</div>
+  <div class="nav" id="navBar">
+    <button data-view="dashboard">Dashboard</button>
+    <button data-view="random">Random / Mixed</button>
+    <button data-view="mistakes">Review Mistakes</button>
+    <button data-view="marked">Marked</button>
+    <button data-view="history">History</button>
+    <button data-view="search">Search</button>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button class="icon-btn" id="infoBtn" title="GATE Marking Scheme">ℹ️</button>
+    <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+  </div>
+</div>
+
+<div class="container" id="app"></div>
+
+<script>
+/* ======================= 1. QUESTION DATA (SOURCE OF TRUTH) ======================= */
+const TOPICS = [
+{ id:"t1", name:"Percentages", questions:[
+ {n:1,type:"MCQ",question:"The ratio of revenues of two business firms A and B is 4:7. The revenue of firm A increases by 50% and that of firm B decreases by 25%. If the difference between the revenues of the two firms becomes 4500, then what was the original revenue of firm B?",options:[["A","28000"],["B","35000"],["C","21000"],["D","42000"]],correctAnswer:"D"},
+ {n:2,type:"MCQ",question:"The population of a city was 9000. If the male population increases by 15% and female population increases by 16%, the total population becomes 10390. The number of men in the city were?",options:[["A","4000"],["B","4500"],["C","6000"],["D","5000"]],correctAnswer:"D"},
+ {n:3,type:"NAT",question:"Due to a 20% drop in the price of apples, Tarun can buy five more apples for ₹100. Before the price drop, what was the price of one apple?",correctAnswer:{kind:"numeric",value:5}},
+ {n:4,type:"MCQ",question:"If petrol becomes 40% costlier, how much less petrol in percentage must a commuter use to ensure no change in the fuel expenses?",options:[["A","40%"],["B","28.57%"],["C","16.66%"],["D","20%"]],correctAnswer:"B"},
+ {n:5,type:"MCQ",question:"The price of a geometry box was increased by 25%. How many geometry boxes can be purchased for the amount that is used to buy 300 such geometry boxes earlier?",options:[["A","200"],["B","250"],["C","240"],["D","275"]],correctAnswer:"C"},
+ {n:6,type:"MCQ",question:"A manufacturer sells a product to a stockist at 10% profit on his cost price. The stockist then sells to the dealer with 10% markup. The dealer sells to a retailer with 20% markup. The retailer marks up his cost by 20% and then gives to the customer at a 10% discount on the marked price. What percentage approximately of the manufacturer's original cost does the customer finally pay?",options:[["A","144%"],["B","162%"],["C","157%"],["D","121%"]],correctAnswer:"C"},
+ {n:7,type:"MCQ",question:"x% of y + y% of x is equal to?",options:[["A","2% of xy"],["B","2xy / 10000"],["C","xy% of 100"],["D","100% of xy"]],correctAnswer:"A"},
+ {n:8,type:"MCQ",question:"The population of a new city is 5 million and is growing at 20% annually. How many years would it take to double at this growth rate?",options:[["A","3 to 4 years"],["B","4 to 5 years"],["C","5 to 6 years"],["D","6 to 7 years"]],correctAnswer:"A"},
+ {n:9,type:"MCQ",question:"In the summer of 2012 in New Delhi, the mean temperature of Monday to Wednesday was 41°C and of Tuesday to Thursday the mean temperature was 43°C. If the temperature on Thursday was 15% higher than that of Monday, then the temperature in degree Celsius on Thursday was?",options:[["A","40°C"],["B","43°C"],["C","46°C"],["D","49°C"]],correctAnswer:"C"},
+ {n:10,type:"MCQ",question:"A container originally consists of 10 liters of pure spirit. From this container, 1 liter of spirit is replaced by 1 liter of water. Subsequently, 1 liter of the mixture is again replaced with 1 liter of water and this process is repeated one more time. How much spirit is now left in the container?",options:[["A","7.00 liters"],["B","8.10 liters"],["C","9.00 liters"],["D","7.29 liters"]],correctAnswer:"D"},
+ {n:11,type:"MCQ",question:"There are two candidates P and Q in an election. During the campaign, 40% of the voters promised to vote for P and rest for Q. However, on the day of election 15% of the voters went back on their promise to vote for P and instead voted for Q. 25% of the voters went back on their promise to vote for Q and instead voted for P. Suppose P lost by 2 votes, then what was the total number of voters?",options:[["A","100"],["B","200"],["C","150"],["D","120"]],correctAnswer:"A"}
+]},
+{ id:"t2", name:"Profit & Loss", questions:[
+ {n:1,type:"MCQ",question:"At the end of 2019, a chemist bought 40 boxes of cough lozenges. Henceforth every year he added y% of boxes at the beginning of the year and sold z% of the boxes at the end of the year. If the chemist had 40 boxes at the end of the year 2024, after making the sales of the year which of the following is true?",options:[["A","y = z"],["B","y < z"],["C","y > z"],["D","y = z/2"]],correctAnswer:"C"},
+ {n:2,type:"MCQ",question:"8% of the people eligible to vote are between 20 and 25 years of age. In an election 85% of those eligible to vote who were between 20 and 25 actually voted. In that election, the number of persons between 20 and 25 who actually voted was what percent of those eligible voters?",options:[["A","8.5%"],["B","4.2%"],["C","6.4%"],["D","6.8%"]],correctAnswer:"D"},
+ {n:3,type:"MCQ",question:"By selling an article for ₹1000 the person loses 20%. At what price it has to be sold to gain 30%?",options:[["A","1625"],["B","1500"],["C","1400"],["D","1300"]],correctAnswer:"A"},
+ {n:4,type:"MCQ",question:"A trader offers to give 2 articles free for every 10 articles I purchase. I get a total of 10 articles free for my purchase and I sell them all at a rate such that I get back my investment from the sale of just 10 articles. What is my overall percentage of profit?",options:[["A","300%"],["B","400%"],["C","500%"],["D","600%"]],correctAnswer:"C"},
+ {n:5,type:"MCQ",question:"A trader sells a product at a loss of x%. However, if he had sold the same product at double its current selling price, he would have earned a profit of x%. What is the value of x?",options:[["A","33 1/3%"],["B","25%"],["C","20%"],["D","50%"]],correctAnswer:"A"},
+ {n:6,type:"NAT",question:"A trader marks up the price of the product by 40%. If the discount is increased from 15% to 25%, his profit comes down by ₹42. What is the cost price?",correctAnswer:{kind:"numeric",value:300}},
+ {n:7,type:"MCQ",question:"What is the maximum percentage discount approximately that a merchant can offer on his marked price so that he ends up selling at no profit or loss if he initially marked his goods up by 40%?",options:[["A","40%"],["B","20%"],["C","28.57%"],["D","30%"]],correctAnswer:"C"},
+ {n:8,type:"MCQ",question:"A merchant sells his cloth at 25% profit. However, he finds that on an average for every 24 meters he sells, 4 meters cloth gets wasted. What is his overall profit or loss percent?",options:[["A","12.5% profit"],["B","10% profit"],["C","No profit No loss"],["D","7.14% profit"]],correctAnswer:"D"},
+ {n:9,type:"MCQ",question:"Anil, a milk vendor, has a certain quantity of milk to sell. After adding water to it, in what ratio the mixture and milk should be so as to gain 5% by selling the mixture at the cost price?",options:[["A","1:20"],["B","20:21"],["C","20:1"],["D","21:20"]],correctAnswer:"D"},
+ {n:10,type:"MCQ",question:"A trader sells an item to a retailer at a 20% discount but charges 10% on the discounted price for delivery and packing. The retailer sells it for ₹2046 more, thereby earning a profit of 25%. At what price the trader marked the item?",options:[["A","₹8000"],["B","₹8500"],["C","₹9000"],["D","₹9300"]],correctAnswer:"D"},
+ {n:11,type:"MCQ",question:"Details of prices of two items P and Q are presented in a table. The ratio of cost of item P to cost of Q is 3:4. Item P's CP is 5400. Item Q's profit is 25% and its marked price is 10,000. The discount on item Q as a percentage of its marked price is?",options:[["A","25%"],["B","15%"],["C","10%"],["D","5%"]],correctAnswer:"C"},
+ {n:12,type:"MCQ",question:"A fruit seller sold a basket of fruits at 12.5% loss. Had he sold it for ₹108 more, he would have gained 10%. What is the loss in rupees incurred by the fruit seller?",options:[["A","₹45"],["B","₹50"],["C","₹60"],["D","₹72"]],correctAnswer:"C"}
+]},
+{ id:"t3", name:"Number System", questions:[
+ {n:1,type:"MCQ",question:"A scrap dealer uses a weighing balance where one pan is heavier than the other. When buying goods, the dealer places 500 gram weight on the heavier pan. However, when selling the same good, he places 500 gram weight on the lighter pan. By selling the goods at the cost price, he achieves an overall gain of 50%. Find the difference in the weight between the two pans of the weighing balance.",options:[["A","50 grams"],["B","100 grams"],["C","150 grams"],["D","200 grams"]],correctAnswer:"B"},
+ {n:2,type:"MCQ",question:"A trader owns a shop selling identical electronic gadgets. He sells a total of 64 gadgets and finds that his total profit from the entire sale is equivalent to the selling price of four such gadgets. Based on this information, what is the trader's actual profit percent on each gadget?",options:[["A","6.25%"],["B","6.66%"],["C","7.14%"],["D","8.33%"]],correctAnswer:"B"},
+ {n:3,type:"MCQ",question:"The sum of squares of two consecutive even numbers is 340. What is the difference between the cubes of these two consecutive even numbers?",options:[["A","1016"],["B","1248"],["C","924"],["D","816"]],correctAnswer:"A"},
+ {n:4,type:"MCQ",question:"A number a4571203b is divisible by 18. What are the possible values of a and b?",options:[["A","a=5, b=3"],["B","a=6, b=8"],["C","a=1, b=2"],["D","a=3, b=4"]],correctAnswer:"B"},
+ {n:5,type:"MCQ",question:"A number N when divided by 120 gives a remainder 76. What is the remainder obtained when the same number is divided by 8?",options:[["A","2"],["B","3"],["C","4"],["D","6"]],correctAnswer:"C"},
+ {n:6,type:"NAT",question:"At a dinner party every two guests used a bowl of rice between them, every three guests used a bowl of dal between them, and every four used a bowl of meat between them. If altogether there are 65 bowls, then how many guests were there in the party?",correctAnswer:{kind:"numeric",value:60}},
+ {n:7,type:"MCQ",question:"There is a seven digit roll number with all different digits. If the digits at extreme right and extreme left are 5 and 6 respectively, then how many such roll numbers are possible?",options:[["A","6720"],["B","5040"],["C","7200"],["D","40320"]],correctAnswer:"A"},
+ {n:8,type:"MCQ",question:"How many numbers greater than 1000 but less than 4000 can be formed with the digits 0, 1, 2, 3, 4 with repetition of the digits being allowed?",options:[["A","375"],["B","374"],["C","125"],["D","250"]],correctAnswer:"B"},
+ {n:9,type:"MCQ",question:"What is the unit digit in the answer of 36^5 - 7^4 - 9^3?",options:[["A","4"],["B","5"],["C","2"],["D","6"]],correctAnswer:"D"},
+ {n:10,type:"MCQ",question:"How many four digit numbers can be formed with the digits 0, 1, 3 and 8 so that at least one of the digit is repeated?",options:[["A","192"],["B","174"],["C","18"],["D","124"]],correctAnswer:"B"},
+ {n:11,type:"MCQ",question:"What is the remainder when 4^900 is divided by 7?",options:[["A","4"],["B","1"],["C","2"],["D","6"]],correctAnswer:"B"},
+ {n:12,type:"MCQ",question:"An email password must contain three characters. The password has to contain one numeral from 0 to 9, one uppercase and one lowercase character from the English alphabet. How many distinct passwords are possible?",options:[["A","6760"],["B","20280"],["C","40560"],["D","81120"]],correctAnswer:"C"},
+ {n:13,type:"NAT",question:"The numeral in the unit position of 211^870 + 146^127 * 3^424 is?",correctAnswer:{kind:"numeric",value:7}},
+ {n:14,type:"MCQ",question:"The digit in the unit place of the product 3^99 * 7^1000 is?",options:[["A","7"],["B","3"],["C","1"],["D","9"]],correctAnswer:"A"},
+ {n:15,type:"MCQ",question:"Unit place in 26591749^11016 is?",options:[["A","1"],["B","9"],["C","3"],["D","7"]],correctAnswer:"A"},
+ {n:16,type:"MCQ",question:"What would be the smallest natural number which when divided either by 20 or by 42 or by 76 every time leaves a remainder of 7?",options:[["A","3047"],["B","647"],["C","7987"],["D","63847"]],correctAnswer:"C"}
+]},
+{ id:"t4", name:"Time & Work", questions:[
+ {n:1,type:"MCQ",question:"A reservoir is provided by two pipes P and Q. P can fill the reservoir in 5 hours faster than Q. If both together fill the reservoir in 6 hours, then the reservoir will be filled by P alone in how many hours?",options:[["A","10 hours"],["B","12 hours"],["C","15 hours"],["D","8 hours"]],correctAnswer:"A"},
+ {n:2,type:"MCQ",question:"A large tank can be filled by two pipes P and Q in 3 hours and 5 hours respectively. How long will it take to fill the entire tank if both the pipes are used to fill half of the tank, and pipe P fills the remaining half on its own?",options:[["A","27/16 hours"],["B","15/8 hours"],["C","9/4 hours"],["D","21/16 hours"]],correctAnswer:"A"},
+ {n:3,type:"MCQ",question:"If 4 examiners can review a certain number of answer books in 8 days by working 5 hours per day, how many hours per day would 2 examiners need to work in order to examine twice that number of answer books in 20 days?",options:[["A","10 hours"],["B","6 hours"],["C","8 hours"],["D","12 hours"]],correctAnswer:"C"},
+ {n:4,type:"NAT",question:"A alone can do a work in 15 days whereas B alone can do it in 20 days. If they work together and receive ₹2100, then what is the share of B in rupees?",correctAnswer:{kind:"numeric",value:900}},
+ {n:5,type:"MCQ",question:"Keeping all the outlets closed, Raju finds that a cold water tap can fill the tub with water in 4 minutes 12 seconds. The hot water tap can fill the same tub in 5 minutes 15 seconds. The tub when full gets emptied in 10 minutes 30 seconds if only the stopper is removed. How long will it take to fill the tub if both the pipes are opened and the stopper is also open?",options:[["A","3 minutes"],["B","4 minutes"],["C","5 minutes"],["D","2 minutes"]],correctAnswer:"A"},
+ {n:6,type:"MCQ",question:"A barrel has an inlet pipe on the top and an outlet at the bottom. The inlet enters 10 liters of chemical every minute and outlet removes 2 liters of chemical every minute. If inlet is open for the first minute and outlet for the second minute, again inlet for the third minute and so on. What is the minimum time required to fill that barrel of capacity 64 liters?",options:[["A","16 minutes"],["B","14 4/5 minutes"],["C","15 2/5 minutes"],["D","17 minutes"]],correctAnswer:"B"},
+ {n:7,type:"MCQ",question:"If it takes n hours for x to repair one machine and m hours for y to repair one machine, then how many hours will they take to repair 150 machines if they work together?",options:[["A","150mn / (m+n)"],["B","150(m+n) / mn"],["C","150m / n"],["D","150n / m"]],correctAnswer:"A"},
+ {n:8,type:"MCQ",question:"To do a certain work alone, P takes 4 hours, Q takes 5 hours and R takes 6 hours. How long P and Q together take to do a work which R can do in 4.5 hours?",options:[["A","1 hour 40 minutes"],["B","2 hours 10 minutes"],["C","1 hour 20 minutes"],["D","1 hour 50 minutes"]],correctAnswer:"A"},
+ {n:9,type:"MCQ",question:"It was estimated that 52 men can complete a strip in a newly constructed highway connecting cities P and Q in 10 days. Due to an emergency, 12 men were sent to another project. How many number of days more than the original estimate will be required to complete the strip?",options:[["A","3 days"],["B","13 days"],["C","5 days"],["D","4 days"]],correctAnswer:"A"},
+ {n:10,type:"MCQ",question:"It would take one machine 4 hours to complete a production order and another machine 2 hours to complete the same order. If both machines work simultaneously at their respective constant rates, the time taken to complete the same order in hours is?",options:[["A","3/4 hours"],["B","4/3 hours"],["C","2 hours"],["D","1.5 hours"]],correctAnswer:"B"}
+]},
+{ id:"t5", name:"Time & Distance", questions:[
+ {n:1,type:"MCQ",question:"An oil tank can be filled by pipe X in 5 hours and pipe Y in 4 hours, each pump working on its own. When the oil tank is full and the drainage hole is open, the oil is drained in 20 hours. If initially the tank was empty and someone started the two pumps together but left the drainage hole open, how many hours will it take for the tank to be filled?",options:[["A","2.0 hours"],["B","3.5 hours"],["C","2.5 hours"],["D","4.0 hours"]],correctAnswer:"C"},
+ {n:2,type:"MCQ",question:"It takes 2 hours for a person X to mow the lawn. Y can mow the same lawn in 4 hours. How long in minutes will it take X and Y if they work together to mow the lawn?",options:[["A","60 minutes"],["B","80 minutes"],["C","90 minutes"],["D","120 minutes"]],correctAnswer:"B"},
+ {n:3,type:"MCQ",question:"An engine moving with uniform speed crosses a pole in 2 seconds and a 250 meter long bridge in 7 seconds. What is the length of the engine?",options:[["A","150 meters"],["B","200 meters"],["C","100 meters"],["D","50 meters"]],correctAnswer:"C"},
+ {n:4,type:"MCQ",question:"Four towns are located at vertices of a rectangle with dimensions 8 km by 6 km. Roads are to be constructed to connect the towns so that the road distance between each pair of towns is same. What will be the shortest road distance in kilometers between any pair of towns?",options:[["A","10 km"],["B","14 km"],["C","12 km"],["D","8 km"]],correctAnswer:"A"},
+ {n:5,type:"MCQ",question:"A boat travels upstream from point A to point B and then downstream from point B to point A, taking a total of 6 hours. If the speed of the boat in still water is twice the speed of the current and the distance between A and B is an integer. What is the minimum speed of the boat in still water?",options:[["A","8 km/hr"],["B","6 km/hr"],["C","2 km/hr"],["D","4 km/hr"]],correctAnswer:"D"},
+ {n:6,type:"NAT",question:"A train is 240 meter long and passes through a tunnel of length 160 meter in 40 seconds. Determine the time in seconds the same train will take to completely pass a man who is standing on a platform that is 260 meter long.",correctAnswer:{kind:"numeric",value:24}},
+ {n:7,type:"MCQ",question:"In a race of 200 meters, A beats B by 20 meters and 5 seconds. What is the speed of A in meter per second?",options:[["A","38/9"],["B","41/9"],["C","40/9"],["D","35/9"]],correctAnswer:"C"},
+ {n:8,type:"MCQ",question:"At midnight the engine of a train was exactly midway of a tunnel which is three times as long as the train. It completely emerged from the tunnel at 12:00:35. The same train enters another tunnel at 3:00:08 which is five times as long as the previous tunnel. At what time the train would completely come out from the second tunnel?",options:[["A","3:05:44"],["B","3:04:52"],["C","3:06:52"],["D","3:07:08"]],correctAnswer:"C"},
+ {n:9,type:"MCQ",question:"At the rate of m meters per s seconds, how many meters does a motorcycle travel in y minutes?",options:[["A","my / 60s"],["B","60my / s"],["C","ms / 60y"],["D","60ms / y"]],correctAnswer:"B"},
+ {n:10,type:"MCQ",question:"A car driver decreases his car speed by 25% of his original speed and reaches his office 50 minutes late to the fixed time. Find the usual time taken by him to reach his office.",options:[["A","120 minutes"],["B","100 minutes"],["C","150 minutes"],["D","200 minutes"]],correctAnswer:"C"},
+ {n:11,type:"MCQ",question:"A person travelled 80 km in 6 hours. If the person travelled the first part with a uniform speed of 10 km/hr and the remaining part with a uniform speed of 18 km/hr. What percentage of the total distance is travelled at a uniform speed of 10 km/hr?",options:[["A","56.25%"],["B","35%"],["C","43.75%"],["D","48.25%"]],correctAnswer:"C"},
+ {n:12,type:"MCQ",question:"Two cars start at the same time from the same location, go in the same direction. The speed of the first car is 50 km/hr and the speed of second car is 60 km/hr. The number of hours it takes for the distance between the two cars to be 20 km is?",options:[["A","1 hour"],["B","2 hours"],["C","3 hours"],["D","4 hours"]],correctAnswer:"B"}
+]},
+{ id:"t6", name:"Data Interpretation", questions:[
+ {n:1,type:"MCQ",question:"Based on the given pie chart which shows the expenditure incurred by a family in January 2024 over different heads. What is the percentage of expenditure incurred on rent (14%) with respect to the expenditure on fuel (9%)?",options:[["A","135.5%"],["B","140.5%"],["C","160.5%"],["D","155.5%"]],correctAnswer:"D"},
+ {n:2,type:"MCQ",question:"Based on the given bar graph, find the place that has the highest business population.",options:[["A","P"],["B","Q"],["C","R"],["D","S"]],correctAnswer:"A"},
+ {n:3,type:"MCQ",question:"The production of goods in a warehouse over a 9-month period is shown in the graph. What is the average growth in tons per month during this period?",options:[["A","0.3"],["B","0.45"],["C","0.2"],["D","0.5"]],correctAnswer:"A"},
+ {n:4,type:"NAT",question:"The central angle of cost of printing (35%) is more than that of advertisement charges (18%) by how many degrees?",correctAnswer:{kind:"numeric",value:61.2}},
+ {n:5,type:"MCQ",question:"Based on the below graph which represent about the employees of a factory, find what percentage did the number of part-time employees increase from 2019 to 2020?",options:[["A","50%"],["B","60%"],["C","65%"],["D","75%"]],correctAnswer:"D"},
+ {n:6,type:"MCQ",question:"What is the respective ratio between the number of females working in HR (5% of 800 employees, 12 of them being males) and the total number of employees in that department?",options:[["A","3:10"],["B","2:5"],["C","1:2"],["D","7:10"]],correctAnswer:"D"},
+ {n:7,type:"MCQ",question:"The pie chart below shows the expenditure incurred in publishing a book. If the marked price of a book is 20% more than the cost price and the marked price is ₹30, then what is the cost of paper (20% of cost) used in a single copy of that book?",options:[["A","₹4"],["B","₹5"],["C","₹6"],["D","₹8"]],correctAnswer:"B"},
+ {n:8,type:"MCQ",question:"The pie chart shows the percentage distribution of total revenue in millions earned by a company from five products A,B,C,D,E. In 2022 total revenue was 500 million. If revenue from product C (15%) increased by 20% in 2023 while revenue from other products remained same, what would be the new total revenue in million of the company in 2023?",options:[["A","525 million"],["B","510 million"],["C","515 million"],["D","530 million"]],correctAnswer:"C"},
+ {n:9,type:"MCQ",question:"A certain country has 54 universities and 25951 colleges. These are categorized into grade 1, 2, 3 as shown in pie chart. What is the percentage (correct to 1 decimal place) of higher education institutions (colleges + universities) combined that fall into grade 3? (Grade 3 has 7% universities and 23% colleges).",options:[["A","22.7%"],["B","23.1%"],["C","15.0%"],["D","18.5%"]],correctAnswer:"A"},
+ {n:10,type:"MCQ",question:"The total revenue of a company during 2014-2018 is shown in bar graph. If total expenditure of the company in each year is 500 million, then the aggregate profit or loss percentage on the total expenditure during 2014-2018 is?",options:[["A","16.6% profit"],["B","10% profit"],["C","20% profit"],["D","25% profit"]],correctAnswer:"C"},
+ {n:11,type:"MCQ",question:"The two pie charts give data of total students (5000) and only girls (1500) registered. Arts has 20% total students and 30% girls. Management has 15% girls. The ratio of boys enrolled in arts to the girls enrolled in management is?",options:[["A","11:5"],["B","20:9"],["C","18:7"],["D","22:9"]],correctAnswer:"D"},
+ {n:12,type:"MCQ",question:"The total expenditure of a family is given in a pie chart. Transport is 10% and Education is 15%. The extra money spent on education as compared to transport in percentage is?",options:[["A","5%"],["B","25%"],["C","50%"],["D","150%"]],correctAnswer:"C"}
+]},
+{ id:"t7", name:"Blood Relations", questions:[
+ {n:1,type:"MCQ",question:"Out of 40 students, Amit and Rahul read maximum books. Harshit reads more than one book and Surjit reads twice as many books as Harshit. Which statement is definitely true?",options:[["A","Surjit reads two books."],["B","Harshit reads four books and Amit reads six books."],["C","Surjit reads three books."],["D","Harshit reads two books and Rahul reads six books."]],correctAnswer:"D"},
+ {n:2,type:"MCQ",question:"Shobha is the niece of Ashish. Ashish's mother is Priya. Kamala is Priya's mother. Kamala's husband is Hari. Krishna is mother-in-law of Hari. How is Shobha related to Hari?",options:[["A","Great Granddaughter"],["B","Daughter"],["C","Granddaughter"],["D","Niece"]],correctAnswer:"C"},
+ {n:3,type:"MCQ",question:"Pointing to a photograph, Sumit said \"He is the son of the only daughter of the father of my brother.\" How is Sumit related to the man in the photograph?",options:[["A","Father"],["B","Brother"],["C","Nephew"],["D","Maternal Uncle"]],correctAnswer:"D"},
+ {n:4,type:"MCQ",question:"At a family gathering, C explained her relation with D by saying that D is the granddaughter of C's mother's mother. If C's mother has no sibling, then how is D related to C?",options:[["A","Cousin"],["B","Aunt"],["C","Sister"],["D","Niece"]],correctAnswer:"C"},
+ {n:5,type:"NAT",question:"Pointing towards a photograph of a girl, Lokesh said, \"She has no sisters or daughters, but her mother is the only daughter of my mother.\" How is the girl in the photograph related to Lokesh's mother?",correctAnswer:{kind:"text",value:"granddaughter"}},
+ {n:6,type:"MCQ",question:"In a family the members are A, B, C, D, E, F, G, H, I, J, K and L. A is married to B and L is A's brother-in-law. A has two daughters. I is the cousin of J and the brother of K. E and F are sons-in-law of B. E has two daughters and one son while F has one son and one daughter. G and H are C's two daughters. K is the granddaughter of A. What is E's relationship to C?",options:[["A","Brother-in-law"],["B","Husband"],["C","Brother"],["D","Cousin"]],correctAnswer:"B"},
+ {n:7,type:"MCQ",question:"In a family of two males and three females, A is the daughter of B and sister of C. E is the spouse of B and mother of D. C is not the brother of D. Which of the following statements is not correct?",options:[["A","A is sister of D"],["B","C is daughter of B"],["C","E is mother of A"],["D","D is sister of C"]],correctAnswer:"D"},
+ {n:8,type:"MCQ",question:"In a family of six members A, B, C, D, E and F. A and B are a married couple with A being the husband. C is A's brother. D is C's only son. E is D's sister. B is daughter-in-law of F, whose husband has died. How is F related to A?",options:[["A","Mother"],["B","Sister-in-law"],["C","Aunt"],["D","Grandmother"]],correctAnswer:"A"},
+ {n:9,type:"MCQ",question:"Pointing to a photograph, a lady tells Pramod \"I am the only daughter of this lady and her son is your maternal uncle.\" How is the speaker related to Pramod's father?",options:[["A","Sister-in-law"],["B","Wife"],["C","Sister"],["D","Either A or B"]],correctAnswer:"B"},
+ {n:10,type:"MCQ",question:"Given the statements: P is the sister of Q, Q is the husband of R, R is the mother of S, T is the husband of P. Based on the above information, T is _____ of S.",options:[["A","Grandfather"],["B","Brother"],["C","Uncle"],["D","Father"]],correctAnswer:"C"},
+ {n:11,type:"MCQ",question:"M and N had four children P, Q, R, S. Of them only P and R were married. They had children X and Y respectively. If Y is the legitimate child of W, which one of the following statements is necessarily false?",options:[["A","M is grandmother of Y"],["B","R is the father of Y"],["C","W is the wife of R"],["D","W is the wife of P"]],correctAnswer:"D"},
+ {n:12,type:"MCQ",question:"P, Q, R, S and T are related and belong to the same family. P is the brother of S. Q is the wife of P. R and T are the children of the siblings P and S respectively. Which one of the following statements is necessarily false?",options:[["A","S is sister-in-law of Q"],["B","S is the aunt of T"],["C","S is brother of P"],["D","S is the aunt of R"]],correctAnswer:"B"},
+ {n:13,type:"MCQ",question:"Each of P, Q, R, S, W, X, Y and Z has been married at most once. X and Y are married and have two children P and Q. Z is the grandfather of the daughter S of P. Z and W are married and are the parents of R. Which one of the following statements must necessarily be false?",options:[["A","X is mother-in-law of R"],["B","P and R are not married to each other"],["C","P is the son of X and Y"],["D","Q cannot be married to R"]],correctAnswer:"B"},
+ {n:14,type:"MCQ",question:"M has a son Q and a daughter R. He has no other children. E is the mother of P and daughter-in-law of M. How is P related to M?",options:[["A","Son-in-law"],["B","Grandchild"],["C","Daughter-in-law"],["D","Grandfather"]],correctAnswer:"B"}
+]},
+{ id:"t8", name:"Problem Solving", questions:[
+ {n:1,type:"MCQ",question:"A family of mother, father, daughter, son and his wife pose for a photograph occupying sequential positions P, Q, R, S and T in a line. Spouses are next to each other and the daughter is next to her mother. If T is occupied by the son, which of the following is necessarily true?",options:[["A","P is occupied by Father"],["B","Q is occupied by Mother"],["C","R is occupied by Daughter"],["D","S is occupied by Daughter"]],correctAnswer:"B"},
+ {n:2,type:"MCQ",question:"Eight friends P, Q, R, S, T, U, V and W are sitting in a circle facing the center. Q is sitting between V and S. W is third to the left of Q and second to the right of P. R is sitting between P and V. Q and T are not sitting opposite to each other. Find the person who is third to the left of S.",options:[["A","T"],["B","U"],["C","V"],["D","W"]],correctAnswer:"B"},
+ {n:3,type:"MCQ",question:"A team of five is to be selected among five boys A, B, C, D, E and four girls P, Q, R, S. Criteria: A and S have to be together. P cannot be put with R. D and Q cannot go together. C and E have to be together. R cannot be put with B. If two of the members have to be boys, then the team will consist of?",options:[["A","C, E, S, P, Q"],["B","B, D, R, P, A"],["C","A, B, S, P, Q"],["D","A, D, R, S, Q"]],correctAnswer:"C"},
+ {n:4,type:"MCQ",question:"Among the three suspects P, Q, and R, only one of them speaks the truth. Also anyone of them has committed the crime. P: I didn't do it. Q: R did it. R: Q is lying. Find who among them speaks the truth.",options:[["A","P"],["B","Q"],["C","R"],["D","Cannot be determined"]],correctAnswer:"C"},
+ {n:5,type:"NAT",question:"Eight people A, B, C, D, E, F, G, H have different heights. F is taller than A and D but shorter than B and H. E is taller than B and is second tallest among all. G is shorter than D but taller than A. H is fourth tallest. Who is the tallest among the group?",correctAnswer:{kind:"text",value:"C"}},
+ {n:6,type:"MCQ",question:"Five plays A, B, C, D and E are to be performed from Monday to Friday. D and E are neither on Monday nor on Friday. C will be played just after E. B will be played just after D. There is one play between A and B. Which is the correct order of the plays?",options:[["A","A C E D B"],["B","A D B E C"],["C","C E D B A"],["D","B D A E C"]],correctAnswer:"B"},
+ {n:7,type:"MCQ",question:"Five people are standing in a ticket booking line. A, C and D are standing together. D is between A and C. A is immediately behind B and E is immediately behind C. Who is standing second last in the line?",options:[["A","C"],["B","D"],["C","E"],["D","A"]],correctAnswer:"A"},
+ {n:8,type:"MCQ",question:"The result of a class was declared. The boy X stood fifth in the class. The girl Y was eighth from the last. The position of boy Z was sixth after X and is in the middle of X and Y. Work out total number of students in the class.",options:[["A","22"],["B","23"],["C","24"],["D","25"]],correctAnswer:"C"},
+ {n:9,type:"MCQ",question:"Four students A, B, C, D joined a college in 1991, 1992, 1993 and 1994. They joined physics, chemistry, mathematics and biology. No two students joined the same department. One of those who joined before 93 joined chemistry. No one joined after C. D joined physics. A joined one year after D but did not join chemistry. Who joined the college in the year 1993?",options:[["A","A"],["B","B"],["C","C"],["D","D"]],correctAnswer:"A"},
+ {n:10,type:"MCQ",question:"Among five girls standing side by side, Leela has exactly one girl to her left. Alice is just right of Prerna and there are at least two girls between Radha and Zarina. The girl in the middle is?",options:[["A","Prerna"],["B","Zarina"],["C","Alice"],["D","Leela"]],correctAnswer:"A"},
+ {n:11,type:"MCQ",question:"Four girls P, Q, R, S are studying language. P is learning French and Dutch. Q is learning Chinese and Japanese. R is learning Spanish and French. S is learning Dutch and Japanese. Given that French is easier than Dutch, Chinese is harder than Japanese, Dutch is easier than Japanese and Spanish is easier than French. Which girl is learning the most difficult pair of languages?",options:[["A","P"],["B","Q"],["C","R"],["D","S"]],correctAnswer:"B"},
+ {n:12,type:"MCQ",question:"In a class of five students P, Q, R, S, T, only one student is known to have copied in the exam. P says \"R copied\". Q says \"S copied\". R says \"P did not copy\". S says \"Only one of us is telling the truth\". T says \"R is telling the truth\". Investigating team had authentic info that S never lies. Who copied?",options:[["A","R"],["B","P"],["C","Q"],["D","S"]],correctAnswer:"B"},
+ {n:13,type:"MCQ",question:"Seven cars P, Q, R, S, T, U, V are parked in a row. T and U should be parked next to each other. S and V also next to each other. P and Q cannot be parked next to each other. Q and S must be parked next to each other. R is parked immediate right of V. T is parked to the left of U. Find the only incorrect option among the given conditions.",options:[["A","There are two cars parked between Q and V"],["B","Q and R are not parked together"],["C","V is the only car parked between S and R"],["D","Car P is parked at the extreme end"]],correctAnswer:"A"},
+ {n:14,type:"MCQ",question:"Five friends P, Q, R, S, T went camping. At night they had to sleep in a row. P, Q and T refused to sleep next to R. P and S wanted to avoid Q. What is the order in which they slept?",options:[["A","R S P T Q"],["B","R P S T Q"],["C","Q T P S R"],["D","Both A and C are possible"]],correctAnswer:"A"},
+ {n:15,type:"MCQ",question:"S, T, U, V, W, X, Y, Z are seated around a circular table. T's neighbors are Y and V. Z is seated third to the left of T and second to the right of S. U's neighbors are S and Y. T and W are not seated opposite to each other. Who is third to the left of V?",options:[["A","X"],["B","Z"],["C","W"],["D","U"]],correctAnswer:"A"}
+]},
+{ id:"t9", name:"Venn Diagrams", questions:[
+ {n:1,type:"MCQ",question:"The four players P, Q, R and S play exactly one different game from Football, Basketball, Tennis and Baseball. Each belongs from different city: Bengaluru, Pune, Delhi and Hyderabad. The tallest person among them is from Hyderabad and is not Q. The second tallest is P and plays Basketball. The tennis player is from Delhi and is the shortest. R plays football and is from Bengaluru. Who among them play Baseball?",options:[["A","P"],["B","Q"],["C","R"],["D","S"]],correctAnswer:"D"},
+ {n:2,type:"MCQ",question:"In a restaurant 60% had vegetarian lunch while 30% had non-vegetarian lunch and 15% had both types of lunch. If 96 people were present, then how many did not eat either type of lunch?",options:[["A","20"],["B","22"],["C","26"],["D","24"]],correctAnswer:"D"},
+ {n:3,type:"MCQ",question:"A group of 50 students appeared for two examinations, one in Maths and other in Aptitude. 38 passed in Maths and 37 in Aptitude. If 30 students passed in both the subjects, determine how many students failed in both the subjects.",options:[["A","5"],["B","8"],["C","12"],["D","15"]],correctAnswer:"A"},
+ {n:4,type:"NAT",question:"In an examination 70% of the students passed in Paper 1 and 60% in Paper 2. 15% failed in both the subjects while 270 students passed in both the papers. What is the total number of students?",correctAnswer:{kind:"numeric",value:600}},
+ {n:5,type:"MCQ",question:"Read the given two statements and find which of the conclusions can be logically inferred from it. Statements: Some pastries are toffees. All toffees are chocolates.",options:[["A","No toffees are pastries"],["B","Some toffees are not pastries"],["C","All pastries are chocolates"],["D","Some chocolates are toffees"]],correctAnswer:"D"},
+ {n:6,type:"MCQ",question:"In a survey it was found that 55% people go for jogging, 50% do yoga and 42% do aerobics. 28% do jogging and yoga, 20% do yoga and aerobics, 12% do aerobics and jogging, and 10% do all the three. If each one of them go for at least one of these, what percentage do exactly one exercise?",options:[["A","45%"],["B","50%"],["C","55%"],["D","60%"]],correctAnswer:"A"},
+ {n:7,type:"MCQ",question:"In a class test 80% pass in Science and 75% in Social Studies, and 20% failed in both. If 86 failed in only Social Studies, then how many students failed in at least one of the above subjects?",options:[["A","380"],["B","400"],["C","420"],["D","430"]],correctAnswer:"D"},
+ {n:8,type:"MCQ",question:"In a survey it was found that 60% people like reading, 50% travelling, 40% cooking. 30% like both reading & travelling, 25% travelling & cooking, 20% cooking & reading. 15% like all three. What percentage of people like exactly one activity?",options:[["A","45%"],["B","50%"],["C","55%"],["D","60%"]],correctAnswer:"A"},
+ {n:9,type:"MCQ",question:"In a junior college with 120 students, the number of students studying in Mathematics is 50, Physics is 60 and Chemistry is 40. 15 study all three. 20 study both Maths & Physics. 10 study Physics & Chemistry but not Maths. 5 study Maths & Chemistry but not Physics. How many students do not study any of these subjects?",options:[["A","10"],["B","15"],["C","20"],["D","25"]],correctAnswer:"C"},
+ {n:10,type:"MCQ",question:"Given below are two statements and two conclusions. Statements: All purple are green. All black are green. Conclusions: I. Some black are purple. II. No black is purple. Which option is logically correct?",options:[["A","Only conclusion I is correct"],["B","Only conclusion II is correct"],["C","Either conclusion I or II is correct"],["D","Both conclusions are correct"]],correctAnswer:"C"},
+ {n:11,type:"MCQ",question:"40 students watched films A, B and C over a week. Each student watched either only one film or all the three. 13 students watched A, 16 watched B and 19 watched C. How many watched all the three films?",options:[["A","2"],["B","6"],["C","4"],["D","8"]],correctAnswer:"C"},
+ {n:12,type:"MCQ",question:"In a college there are three student clubs. 60 students are only in drama club, 80 only in dance club, 30 only in maths club. 40 are in both drama & dance, 12 in both dance & maths, 7 in both drama & maths, and 2 in all clubs. If 75% of the students in the college are not in any of these clubs, the total number of students in the college is?",options:[["A","800"],["B","850"],["C","900"],["D","1000"]],correctAnswer:"C"}
+]}
+];
+
+/* Marks are not specified in the source dataset for any question.
+   DEFAULT_MARKS is a configurable fallback (flagged in the UI), per master-prompt rule #3/#45. */
+const DEFAULT_MARKS = 1;
+
+/* Build flat question objects with global ids */
+let ALL_QUESTIONS = [];
+TOPICS.forEach(t=>{
+  t.questions.forEach(q=>{
+    q.id = t.id + "-q" + q.n;
+    q.topicId = t.id;
+    q.topicName = t.name;
+    q.marks = DEFAULT_MARKS;
+    q.marksIsDefault = true; // flagged: not provided in source
+    q.explanation = null;
+    ALL_QUESTIONS.push(q);
+  });
+});
+
+/* ======================= 2. CENTRALIZED SCORING ENGINE (config-driven, rule #2/#42) ======================= */
+const SCORING_CONFIG = {
+  MCQ_1: { correct: 1, wrong: -1/3, unattempted: 0 },
+  MCQ_2: { correct: 2, wrong: -2/3, unattempted: 0 },
+  MSQ:   { wrong: 0, unattempted: 0 }, // correct = full marks, no partial
+  NAT:   { wrong: 0, unattempted: 0 }  // correct = full marks, no negative
+};
+
+function isAnswerEmpty(ans){
+  return ans === undefined || ans === null || ans === "" || (Array.isArray(ans) && ans.length===0);
+}
+
+function calculateScore(question, userAnswer){
+  if (isAnswerEmpty(userAnswer)){
+    return { attempted:false, isCorrect:null, positiveMarks:0, negativeMarks:0, finalMarks:0 };
+  }
+  if (question.type === "MCQ"){
+    const correct = userAnswer === question.correctAnswer;
+    const cfg = question.marks >= 2 ? SCORING_CONFIG.MCQ_2 : SCORING_CONFIG.MCQ_1;
+    if (correct) return { attempted:true, isCorrect:true, positiveMarks:question.marks, negativeMarks:0, finalMarks:question.marks };
+    const neg = Math.abs(cfg.wrong);
+    return { attempted:true, isCorrect:false, positiveMarks:0, negativeMarks:neg, finalMarks:-neg };
+  }
+  if (question.type === "MSQ"){
+    const userSet = new Set(Array.isArray(userAnswer)?userAnswer:[userAnswer]);
+    const correctSet = new Set(question.correctAnswer);
+    const correct = userSet.size === correctSet.size && [...userSet].every(x=>correctSet.has(x));
+    if (correct) return { attempted:true, isCorrect:true, positiveMarks:question.marks, negativeMarks:0, finalMarks:question.marks };
+    return { attempted:true, isCorrect:false, positiveMarks:0, negativeMarks:0, finalMarks:0 };
+  }
+  if (question.type === "NAT"){
+    let correct = false;
+    const ca = question.correctAnswer;
+    if (ca.kind === "numeric"){
+      const val = parseFloat(userAnswer);
+      if (!isNaN(val)){
+        if (ca.min !== undefined && ca.max !== undefined){
+          correct = val >= ca.min && val <= ca.max;
+        } else {
+          correct = Math.abs(val - ca.value) < 0.01;
+        }
+      }
+    } else { // text
+      correct = String(userAnswer).trim().toLowerCase() === String(ca.value).trim().toLowerCase();
+    }
+    if (correct) return { attempted:true, isCorrect:true, positiveMarks:question.marks, negativeMarks:0, finalMarks:question.marks };
+    return { attempted:true, isCorrect:false, positiveMarks:0, negativeMarks:0, finalMarks:0 };
+  }
+  return { attempted:false, isCorrect:null, positiveMarks:0, negativeMarks:0, finalMarks:0 };
+}
+
+/* ======================= 3. PERSISTENCE (localStorage, rule #34) ======================= */
+const LS_KEY = "gate_practice_store_v1";
+
+function defaultStore(){
+  return {
+    theme: "dark",
+    questionProgress: {}, // qid -> {attempted, correct, lastAnswer, lastMarks}
+    markedQuestions: [],  // array of qid
+    attempts: [],         // history
+    personalBest: { score:0, maxScore:0, accuracy:0, mostAttempted:0, bestTopic:null }
+  };
+}
+
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return defaultStore();
+    const parsed = JSON.parse(raw);
+    // graceful recovery if shape is off
+    const base = defaultStore();
+    return Object.assign(base, parsed, {
+      questionProgress: parsed.questionProgress || {},
+      markedQuestions: parsed.markedQuestions || [],
+      attempts: parsed.attempts || [],
+      personalBest: parsed.personalBest || base.personalBest
+    });
+  }catch(e){
+    console.warn("Corrupted local storage, resetting.", e);
+    return defaultStore();
+  }
+}
+
+function saveStore(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(STORE)); }
+  catch(e){ console.warn("Could not save to localStorage", e); }
+}
+
+let STORE = loadStore();
+
+/* ======================= 4. APP STATE ======================= */
+let VIEW = "dashboard";
+let ACTIVE_TOPIC_ID = null;
+let CURRENT_TEST = null; // {questions, answers:{}, marked:{}, visited:{}, evaluated:false, results:{}, startedAt, durationSec, remainingSec, timerHandle, source, title}
+let HISTORY_DETAIL_INDEX = null;
+
+function qById(id){ return ALL_QUESTIONS.find(q=>q.id===id); }
+function topicById(id){ return TOPICS.find(t=>t.id===id); }
+
+/* ======================= 5. STATS HELPERS ======================= */
+function topicStats(topicId){
+  const qs = ALL_QUESTIONS.filter(q=>q.topicId===topicId);
+  let attempted=0, correct=0, incorrect=0, score=0, max=0;
+  let mcqA=0,mcqC=0,msqA=0,msqC=0,natA=0,natC=0;
+  qs.forEach(q=>{
+    max += q.marks;
+    const p = STORE.questionProgress[q.id];
+    if (p && p.attempted){
+      attempted++;
+      score += p.lastMarks || 0;
+      if (p.correct){ correct++; } else { incorrect++; }
+      if (q.type==="MCQ"){ mcqA++; if(p.correct) mcqC++; }
+      if (q.type==="MSQ"){ msqA++; if(p.correct) msqC++; }
+      if (q.type==="NAT"){ natA++; if(p.correct) natC++; }
+    }
+  });
+  const total = qs.length;
+  const mcqCount = qs.filter(q=>q.type==="MCQ").length;
+  const msqCount = qs.filter(q=>q.type==="MSQ").length;
+  const natCount = qs.filter(q=>q.type==="NAT").length;
+  return {
+    total, mcqCount, msqCount, natCount, attempted, correct, incorrect,
+    unattempted: total-attempted, score, max,
+    accuracy: attempted>0 ? (correct/attempted*100) : 0,
+    completion: total>0 ? (attempted/total*100) : 0,
+    mcqAcc: mcqA>0? mcqC/mcqA*100:null, msqAcc: msqA>0? msqC/msqA*100:null, natAcc: natA>0? natC/natA*100:null
+  };
+}
+
+function overallStats(){
+  let totalQ=0, attempted=0, correct=0, incorrect=0, score=0, max=0;
+  ALL_QUESTIONS.forEach(q=>{
+    totalQ++; max+=q.marks;
+    const p = STORE.questionProgress[q.id];
+    if (p && p.attempted){ attempted++; score+=p.lastMarks||0; if(p.correct) correct++; else incorrect++; }
+  });
+  return { totalQ, attempted, correct, incorrect, unattempted: totalQ-attempted, score, max,
+    accuracy: attempted>0? correct/attempted*100:0, completion: totalQ>0? attempted/totalQ*100:0 };
+}
+
+function weakTopics(){
+  return TOPICS.map(t=>({ id:t.id, name:t.name, stats:topicStats(t.id) }))
+    .filter(t=>t.stats.attempted>0)
+    .sort((a,b)=>a.stats.accuracy-b.stats.accuracy)
+    .slice(0,5);
+}
+
+function fmt(n, d=2){ return (Math.round(n*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace(/\.00$/,"").replace(/(\.\d)0$/,"$1"); }
+function fmt2(n){ return (Math.round(n*100)/100).toFixed(2); }
+function pct(n){ return (Math.round(n*10)/10) + "%"; }
+
+/* ======================= 6. RENDER: SHELL ======================= */
+function render(){
+  const app = document.getElementById("app");
+  document.querySelectorAll("#navBar button").forEach(b=>b.classList.toggle("active", b.dataset.view===VIEW));
+  if (VIEW==="dashboard") app.innerHTML = renderDashboard();
+  else if (VIEW==="topic") app.innerHTML = renderTopicConfig(ACTIVE_TOPIC_ID);
+  else if (VIEW==="test") app.innerHTML = renderTest();
+  else if (VIEW==="results") app.innerHTML = renderResults();
+  else if (VIEW==="mistakes") app.innerHTML = renderCollection("mistakes");
+  else if (VIEW==="marked") app.innerHTML = renderCollection("marked");
+  else if (VIEW==="history") app.innerHTML = renderHistory();
+  else if (VIEW==="historyDetail") app.innerHTML = renderHistoryDetail();
+  else if (VIEW==="random") app.innerHTML = renderRandomConfig();
+  else if (VIEW==="search") app.innerHTML = renderSearch();
+  attachHandlers();
+}
+
+function go(view, extra){
+  VIEW = view;
+  if (extra) Object.assign(window, extra);
+  render();
+  window.scrollTo(0,0);
+}
+
+/* ======================= 7. DASHBOARD ======================= */
+function renderDashboard(){
+  const s = overallStats();
+  const weak = weakTopics();
+  const pb = STORE.personalBest;
+  return `
+  <div class="hero">
+    <h1>GATE Practice Dashboard</h1>
+    <p>Practice topic-wise. Test yourself. Track your progress.</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="val">${s.totalQ}</div><div class="lbl">Total Questions</div></div>
+    <div class="stat-card"><div class="val">${s.attempted}</div><div class="lbl">Attempted</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--green)">${s.correct}</div><div class="lbl">Correct</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--red)">${s.incorrect}</div><div class="lbl">Incorrect</div></div>
+    <div class="stat-card"><div class="val">${s.unattempted}</div><div class="lbl">Unattempted</div></div>
+    <div class="stat-card"><div class="val">${fmt2(s.score)}</div><div class="lbl">Total Score</div></div>
+    <div class="stat-card"><div class="val">${s.max}</div><div class="lbl">Maximum Score</div></div>
+    <div class="stat-card"><div class="val">${pct(s.accuracy)}</div><div class="lbl">Accuracy</div></div>
+  </div>
+
+  ${pb.score>0 ? `
+  <div class="card" style="margin-bottom:28px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div><strong>🏆 Personal Best</strong><div class="meta" style="color:var(--muted); font-size:13px; margin-top:4px;">
+        Score ${fmt2(pb.score)} / ${pb.maxScore} &nbsp;•&nbsp; Accuracy ${pct(pb.accuracy)} &nbsp;•&nbsp; Best topic: ${pb.bestTopic||"—"}
+      </div></div>
+    </div>
+  </div>` : ``}
+
+  <div class="section-title"><h2>Topics</h2></div>
+  <div class="topic-grid">
+    ${TOPICS.map((t,i)=>{
+      const st = topicStats(t.id);
+      return `
+      <div class="topic-card" data-topic="${t.id}">
+        <div class="topnum">TOPIC ${String(i+1).padStart(2,"0")}</div>
+        <h3>${t.name}</h3>
+        <div class="meta">${st.total} Questions • ${st.mcqCount} MCQ ${st.msqCount?("• "+st.msqCount+" MSQ"):""} • ${st.natCount} NAT</div>
+        <div class="progress-bar"><div style="width:${st.completion}%"></div></div>
+        <div class="row"><span>Progress: ${pct(st.completion)}</span><span>Accuracy: ${pct(st.accuracy)}</span></div>
+        <div class="row"><span>Score: ${fmt2(st.score)} / ${st.max}</span><span></span></div>
+        <button class="btn block start-topic-btn" data-topic="${t.id}">Start Test</button>
+      </div>`;
+    }).join("")}
+  </div>
+
+  ${weak.length ? `
+  <div class="section-title"><h2>Areas to Improve</h2></div>
+  <div class="card">
+    ${weak.map((w,i)=>`<div class="bar-row"><div class="lbl">${i+1}. ${w.name}</div><div class="bar-track"><div class="bar-fill" style="width:${w.stats.accuracy}%"></div></div><div class="bar-pct">${pct(w.stats.accuracy)}</div></div>`).join("")}
+  </div>` : ``}
+
+  <div class="footer-note">
+    This is a <strong>GATE-style practice platform</strong> built for self-study — it is not an official GATE examination system.
+    Marks for questions in this dataset were not explicitly provided, so a configurable default of ${DEFAULT_MARKS} mark per question is applied (see the ℹ️ marking-scheme panel).
+  </div>
+  `;
+}
+
+/* ======================= 8. TOPIC TEST CONFIG SCREEN ======================= */
+function renderTopicConfig(topicId){
+  const t = topicById(topicId);
+  if (!t) return `<div class="empty">Topic not found.</div>`;
+  const st = topicStats(topicId);
+  const counts = { All: t.questions.length, MCQ: t.questions.filter(q=>q.type==="MCQ").length,
+    MSQ: t.questions.filter(q=>q.type==="MSQ").length, NAT: t.questions.filter(q=>q.type==="NAT").length };
+  return `
+  <button class="btn secondary" onclick="go('dashboard')">&larr; Back to Dashboard</button>
+  <div class="section-title"><h2>${t.name} — Test Setup</h2></div>
+  <div class="card" style="max-width:600px;">
+    <label class="field">Topic</label>
+    <div style="margin-bottom:18px; font-weight:700;">${t.name} (${st.total} questions)</div>
+
+    <label class="field">Question Type</label>
+    <div class="radio-group" id="cfgType" style="margin-bottom:18px;">
+      ${["All","MCQ","MSQ","NAT"].filter(k=>k==="All"||counts[k]>0).map((k,i)=>`<span class="chip ${i===0?'selected':''}" data-val="${k}">${k} (${counts[k]})</span>`).join("")}
+    </div>
+
+    <label class="field">Number of Questions</label>
+    <input type="number" id="cfgCount" min="1" max="${t.questions.length}" value="${t.questions.length}" style="margin-bottom:18px; max-width:160px;">
+
+    <label class="field">Mode</label>
+    <div class="radio-group" id="cfgMode" style="margin-bottom:18px;">
+      <span class="chip selected" data-val="Sequential">Sequential</span>
+      <span class="chip" data-val="Random">Random</span>
+    </div>
+
+    <label class="field">Timer (optional)</label>
+    <div class="radio-group" id="cfgTimer" style="margin-bottom:18px;">
+      <span class="chip selected" data-val="0">No Timer</span>
+      <span class="chip" data-val="1200">20 min</span>
+      <span class="chip" data-val="3600">60 min</span>
+    </div>
+
+    <label class="field">Marking</label>
+    <div style="margin-bottom:22px; font-size:13px; color:var(--muted);">GATE Style (see ℹ️ panel for details)</div>
+
+    <button class="btn block" id="startCfgTestBtn">Start Test</button>
+  </div>
+  `;
+}
+
+/* ======================= 9. RANDOM / MIXED CONFIG ======================= */
+function renderRandomConfig(){
+  return `
+  <div class="section-title"><h2>Random / Mixed Practice Test</h2></div>
+  <div class="card" style="max-width:600px;">
+    <label class="field">Topics</label>
+    <div class="radio-group" id="rndTopics" style="margin-bottom:18px;">
+      <span class="chip selected" data-val="all">All Topics</span>
+      ${TOPICS.map(t=>`<span class="chip" data-val="${t.id}">${t.name}</span>`).join("")}
+    </div>
+    <div style="font-size:12px; color:var(--muted); margin-bottom:18px;">Tip: leave "All Topics" selected for a mixed GATE-style test, or select one/more specific topics.</div>
+
+    <label class="field">Question Type</label>
+    <div class="radio-group" id="rndType" style="margin-bottom:18px;">
+      <span class="chip selected" data-val="All">All</span>
+      <span class="chip" data-val="MCQ">MCQ</span>
+      <span class="chip" data-val="NAT">NAT</span>
+    </div>
+
+    <label class="field">Number of Questions</label>
+    <input type="number" id="rndCount" min="1" max="${ALL_QUESTIONS.length}" value="20" style="margin-bottom:18px; max-width:160px;">
+
+    <label class="field">Timer (optional)</label>
+    <div class="radio-group" id="rndTimer" style="margin-bottom:22px;">
+      <span class="chip selected" data-val="0">No Timer</span>
+      <span class="chip" data-val="1800">30 min</span>
+      <span class="chip" data-val="10800">180 min (Mock)</span>
+    </div>
+
+    <button class="btn block" id="generateRndBtn">Generate Test</button>
+  </div>
+  `;
+}
+
+/* ======================= 10. TEST START LOGIC ======================= */
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function startTest(questions, opts){
+  opts = opts || {};
+  if (questions.length===0){ alert("No questions match this configuration."); return; }
+  CURRENT_TEST = {
+    questions: questions,
+    answers: {},
+    marked: {},
+    visited: {},
+    evaluated: false,
+    results: {},
+    currentIndex: 0,
+    startedAt: Date.now(),
+    durationSec: opts.durationSec || 0,
+    remainingSec: opts.durationSec || 0,
+    source: opts.source || "topic",
+    title: opts.title || "Practice Test"
+  };
+  CURRENT_TEST.visited[questions[0].id] = true;
+  go("test");
+  if (CURRENT_TEST.durationSec>0) startTimer();
+}
+
+function startTimer(){
+  clearInterval(window.__timerHandle);
+  window.__timerHandle = setInterval(()=>{
+    if (!CURRENT_TEST || CURRENT_TEST.evaluated){ clearInterval(window.__timerHandle); return; }
+    CURRENT_TEST.remainingSec--;
+    updateTimerUI();
+    if (CURRENT_TEST.remainingSec<=0){
+      clearInterval(window.__timerHandle);
+      submitTest(true);
+    }
+  },1000);
+}
+
+function updateTimerUI(){
+  const el = document.getElementById("timerDisplay");
+  if (!el || !CURRENT_TEST) return;
+  const s = Math.max(0,CURRENT_TEST.remainingSec);
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  el.textContent = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+  el.parentElement.classList.toggle("low", s<60);
+}
+
+/* ======================= 11. TEST RUNNER ======================= */
+function renderTest(){
+  if (!CURRENT_TEST) return `<div class="empty">No active test. <button class="btn" onclick="go('dashboard')">Go to Dashboard</button></div>`;
+  const t = CURRENT_TEST;
+  const q = t.questions[t.currentIndex];
+  const ans = t.answers[q.id];
+
+  let questionBody = "";
+  if (q.type === "MCQ"){
+    questionBody = q.options.map(([oid,text])=>`
+      <label class="option ${ans===oid?'chosen':''}">
+        <input type="radio" name="mcqOpt" value="${oid}" ${ans===oid?'checked':''} onchange="setAnswer('${q.id}','${oid}')">
+        <span class="oid">${oid}</span><span>${escapeHtml(text)}</span>
+      </label>`).join("");
+  } else if (q.type === "MSQ"){
+    const cur = Array.isArray(ans)?ans:[];
+    questionBody = q.options.map(([oid,text])=>`
+      <label class="option ${cur.includes(oid)?'chosen':''}">
+        <input type="checkbox" value="${oid}" ${cur.includes(oid)?'checked':''} onchange="toggleMsq('${q.id}','${oid}')">
+        <span class="oid">${oid}</span><span>${escapeHtml(text)}</span>
+      </label>`).join("");
+  } else if (q.type === "NAT"){
+    questionBody = `
+      <label class="field">${q.correctAnswer.kind==="text" ? "Enter your answer" : "Enter numerical answer"}</label>
+      <input type="text" inputmode="${q.correctAnswer.kind==='text'?'text':'decimal'}" id="natInput" placeholder="Type your answer..."
+        value="${ans!==undefined?escapeHtml(String(ans)):''}" oninput="setAnswer('${q.id}', this.value)">
+    `;
+  }
+
+  const marksLabel = q.marks + (q.marks===1?" MARK":" MARKS") + (q.marksIsDefault?" (default)":"");
+
+  return `
+  <div class="test-layout">
+    <div>
+      <div class="qcard">
+        <div class="qtop">
+          <div>
+            <div style="font-size:13px; color:var(--muted); font-weight:700;">Question ${t.currentIndex+1} of ${t.questions.length} &middot; ${q.topicName}</div>
+          </div>
+          <span class="badge">${q.type} • ${marksLabel}</span>
+        </div>
+        <div class="qtext">${escapeHtml(q.question)}</div>
+        <div class="opts" style="display:block;">${questionBody}</div>
+        <div class="qactions">
+          <button class="btn secondary" onclick="clearAnswer('${q.id}')">Clear Answer</button>
+          <button class="btn secondary" onclick="toggleMark('${q.id}')">${t.marked[q.id]?'Unmark Review':'Mark for Review'}</button>
+          <button class="btn secondary" onclick="prevQuestion()" ${t.currentIndex===0?'disabled':''}>Previous</button>
+          <button class="btn" onclick="saveAndNext()">${t.currentIndex===t.questions.length-1?'Save':'Save & Next'}</button>
+        </div>
+      </div>
+      <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn danger" onclick="confirmSubmit()">Submit Test</button>
+      </div>
+    </div>
+    <div class="palette-card">
+      ${t.durationSec>0 ? `<div class="timer"><span id="timerDisplay">--:--:--</span></div>` : ``}
+      <div class="legend">
+        <span><span class="dot" style="background:var(--gray)"></span>Not visited</span>
+        <span><span class="dot" style="background:var(--blue)"></span>Current</span>
+        <span><span class="dot" style="background:var(--green)"></span>Answered</span>
+        <span><span class="dot" style="background:var(--yellow)"></span>Marked for review</span>
+      </div>
+      <div class="palette-grid">
+        ${t.questions.map((qq,i)=>{
+          let cls = "pnum";
+          if (t.visited[qq.id]) cls+=" visited";
+          if (!isAnswerEmpty(t.answers[qq.id])) cls+=" answered";
+          if (t.marked[qq.id]) cls+=" marked";
+          if (i===t.currentIndex) cls+=" current";
+          return `<div class="${cls}" onclick="jumpTo(${i})">${i+1}</div>`;
+        }).join("")}
+      </div>
+      <button class="btn secondary block" onclick="showInfoModal()">GATE Marking Scheme</button>
+    </div>
+  </div>
+  `;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function setAnswer(qid, val){ CURRENT_TEST.answers[qid] = val; CURRENT_TEST.visited[qid]=true; renderPaletteOnly(); }
+function toggleMsq(qid, oid){
+  const cur = Array.isArray(CURRENT_TEST.answers[qid]) ? CURRENT_TEST.answers[qid].slice() : [];
+  const idx = cur.indexOf(oid);
+  if (idx>-1) cur.splice(idx,1); else cur.push(oid);
+  CURRENT_TEST.answers[qid] = cur;
+  CURRENT_TEST.visited[qid]=true;
+  render();
+}
+function clearAnswer(qid){ delete CURRENT_TEST.answers[qid]; render(); }
+function toggleMark(qid){ CURRENT_TEST.marked[qid] = !CURRENT_TEST.marked[qid]; render(); }
+function jumpTo(i){ CURRENT_TEST.currentIndex=i; CURRENT_TEST.visited[CURRENT_TEST.questions[i].id]=true; render(); if(CURRENT_TEST.durationSec>0) updateTimerUI(); }
+function prevQuestion(){ if (CURRENT_TEST.currentIndex>0){ jumpTo(CURRENT_TEST.currentIndex-1); } }
+function saveAndNext(){
+  if (CURRENT_TEST.currentIndex < CURRENT_TEST.questions.length-1){ jumpTo(CURRENT_TEST.currentIndex+1); }
+  else { render(); }
+}
+function renderPaletteOnly(){ render(); if(CURRENT_TEST.durationSec>0) updateTimerUI(); }
+
+function confirmSubmit(){
+  const unanswered = CURRENT_TEST.questions.filter(q=>isAnswerEmpty(CURRENT_TEST.answers[q.id])).length;
+  if (unanswered>0){
+    showModal(`
+      <h3>Submit Test?</h3>
+      <p>You still have ${unanswered} unanswered question${unanswered>1?'s':''}.</p>
+      <div class="actions">
+        <button class="btn secondary" onclick="closeModal()">Continue Test</button>
+        <button class="btn danger" onclick="closeModal(); submitTest(false)">Submit Anyway</button>
+      </div>`);
+  } else {
+    submitTest(false);
+  }
+}
+
+function submitTest(autoSubmitted){
+  clearInterval(window.__timerHandle);
+  const t = CURRENT_TEST;
+  let score=0, max=0, correct=0, incorrect=0, unattempted=0, positive=0, negative=0;
+  const breakdown = [];
+  t.questions.forEach(q=>{
+    max += q.marks;
+    const res = calculateScore(q, t.answers[q.id]);
+    t.results[q.id] = res;
+    score += res.finalMarks;
+    positive += res.positiveMarks;
+    negative += res.negativeMarks;
+    if (res.attempted===false) unattempted++;
+    else if (res.isCorrect) correct++;
+    else incorrect++;
+    breakdown.push({q,res});
+
+    // persist per-question progress (used for topic stats / dashboard)
+    STORE.questionProgress[q.id] = {
+      attempted: res.attempted,
+      correct: res.isCorrect===true,
+      lastAnswer: t.answers[q.id] !== undefined ? t.answers[q.id] : null,
+      lastMarks: res.finalMarks
+    };
+  });
+  t.evaluated = true;
+  t.summary = { score, max, correct, incorrect, unattempted,
+    attempted: correct+incorrect, positive, negative,
+    accuracy: (correct+incorrect)>0 ? correct/(correct+incorrect)*100 : 0,
+    percentage: max>0 ? score/max*100 : 0, autoSubmitted: !!autoSubmitted,
+    timeTakenSec: Math.round((Date.now()-t.startedAt)/1000)
+  };
+  t.breakdown = breakdown;
+
+  // attempt history
+  const topicNames = [...new Set(t.questions.map(q=>q.topicName))].join(", ");
+  const attemptRecord = {
+    id: "att_"+Date.now(),
+    date: new Date().toISOString(),
+    topic: topicNames,
+    questionCount: t.questions.length,
+    score, maxScore: max,
+    accuracy: t.summary.accuracy,
+    timeTakenSec: t.summary.timeTakenSec,
+    status: "Completed",
+    snapshot: {
+      questionIds: t.questions.map(q=>q.id),
+      answers: t.answers,
+      results: t.results
+    }
+  };
+  STORE.attempts.unshift(attemptRecord);
+  if (STORE.attempts.length>100) STORE.attempts = STORE.attempts.slice(0,100);
+
+  // personal best
+  if (score > STORE.personalBest.score){
+    STORE.personalBest = { score, maxScore:max, accuracy:t.summary.accuracy, mostAttempted: t.summary.attempted, bestTopic: topicNames };
+  }
+  saveStore();
+  go("results");
+}
+
+/* ======================= 12. RESULTS PAGE ======================= */
+function perfMessage(pct){
+  if (pct>=90) return "Excellent performance. Your concepts are looking strong.";
+  if (pct>=75) return "Great work. You're building strong consistency.";
+  if (pct>=60) return "Good attempt. A little more revision can push this higher.";
+  if (pct>=40) return "You're making progress. Review the incorrect questions and try again.";
+  return "Don't worry. Use the mistakes as a roadmap and retake the topic.";
+}
+
+function renderResults(){
+  const t = CURRENT_TEST;
+  if (!t || !t.evaluated) return `<div class="empty">No results to show. <button class="btn" onclick="go('dashboard')">Dashboard</button></div>`;
+  const s = t.summary;
+  return `
+  <div class="card result-hero">
+    <div style="font-size:22px;">TEST COMPLETED 🎉 ${s.autoSubmitted?'<span style="font-size:13px; color:var(--muted);">(auto-submitted — time up)</span>':''}</div>
+    <div class="score">${fmt2(s.score)} / ${s.max}</div>
+    <div class="msg">${perfMessage(s.percentage)}</div>
+  </div>
+
+  <div class="stats-grid" style="margin-top:20px;">
+    <div class="stat-card"><div class="val">${s.correct}</div><div class="lbl">Correct</div></div>
+    <div class="stat-card"><div class="val">${s.incorrect}</div><div class="lbl">Incorrect</div></div>
+    <div class="stat-card"><div class="val">${s.unattempted}</div><div class="lbl">Unattempted</div></div>
+    <div class="stat-card"><div class="val">${pct(s.accuracy)}</div><div class="lbl">Accuracy</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--green)">+${fmt2(s.positive)}</div><div class="lbl">Positive Marks</div></div>
+    <div class="stat-card"><div class="val" style="color:var(--red)">-${fmt2(s.negative)}</div><div class="lbl">Negative Marks</div></div>
+  </div>
+
+  <div class="section-title"><h2>Score Breakdown</h2></div>
+  <div class="card" style="margin-bottom:24px;">
+    ${t.breakdown.map(({q,res})=>{
+      if (res.attempted===false) return `<div class="bar-row"><div class="lbl">${q.topicName} • ${q.type}</div><span>Unattempted</span><span style="margin-left:auto;">0</span></div>`;
+      const sign = res.finalMarks>=0?"+":"";
+      return `<div class="bar-row"><div class="lbl">${q.topicName} • ${q.type} ${res.isCorrect?'(Correct)':'(Wrong)'}</div><span style="margin-left:auto; font-weight:700; color:${res.finalMarks>=0?'var(--green)':'var(--red)'}">${sign}${fmt2(res.finalMarks)}</span></div>`;
+    }).join("")}
+    <div class="bar-row" style="border-top:1px solid var(--border); padding-top:10px; margin-top:10px;"><strong>Total</strong><span style="margin-left:auto; font-weight:800;">${fmt2(s.score)}</span></div>
+  </div>
+
+  <div class="section-title"><h2>Question-wise Result</h2></div>
+  ${t.breakdown.map(({q,res},i)=>renderQuestionReview(q,res,t.answers[q.id],i+1)).join("")}
+
+  <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
+    <button class="btn" onclick="retakeTest('same')">Retake Same Questions</button>
+    <button class="btn secondary" onclick="retakeTest('random')">Randomize Questions</button>
+    <button class="btn secondary" onclick="retakeTest('incorrect')">Practice Incorrect</button>
+    <button class="btn secondary" onclick="retakeTest('unattempted')">Practice Unattempted</button>
+    <button class="btn secondary" onclick="go('dashboard')">Back to Dashboard</button>
+  </div>
+  `;
+}
+
+function renderQuestionReview(q,res,userAnswer,idx){
+  let statusHtml, marksHtml;
+  if (res.attempted===false){ statusHtml = `<span class="status-skip">— Unattempted</span>`; marksHtml = "0 marks"; }
+  else if (res.isCorrect){ statusHtml = `<span class="status-ok">✓ Correct</span>`; marksHtml = `+${fmt2(res.finalMarks)} marks`; }
+  else { statusHtml = `<span class="status-bad">✗ Incorrect</span>`; marksHtml = `${fmt2(res.finalMarks)} marks`; }
+
+  let yourAns = "—", correctAns = "—";
+  if (q.type==="MCQ"){
+    yourAns = isAnswerEmpty(userAnswer) ? "—" : userAnswer;
+    correctAns = q.correctAnswer;
+  } else if (q.type==="MSQ"){
+    yourAns = isAnswerEmpty(userAnswer) ? "—" : userAnswer.join(", ");
+    correctAns = q.correctAnswer.join(", ");
+  } else if (q.type==="NAT"){
+    yourAns = isAnswerEmpty(userAnswer) ? "—" : userAnswer;
+    correctAns = q.correctAnswer.kind==="numeric" ? (q.correctAnswer.min!==undefined ? `${q.correctAnswer.min} to ${q.correctAnswer.max}` : q.correctAnswer.value) : q.correctAnswer.value;
+  }
+
+  return `
+  <div class="qreview">
+    <div class="head">
+      <strong>Question ${String(idx).padStart(2,"0")} • ${q.type}</strong>
+      ${statusHtml}
+    </div>
+    <div style="font-size:14px; margin-bottom:10px;">${escapeHtml(q.question)}</div>
+    <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">Your Answer: <strong style="color:var(--text)">${escapeHtml(String(yourAns))}</strong></div>
+    <div style="font-size:13px; color:var(--muted); margin-bottom:4px;">Correct Answer: <strong style="color:var(--text)">${escapeHtml(String(correctAns))}</strong></div>
+    <div style="font-size:13px; font-weight:700; margin-bottom:6px;">${marksHtml}</div>
+    <div style="font-size:12px; color:var(--muted);">Explanation: ${q.explanation ? escapeHtml(q.explanation) : "Explanation not provided."}</div>
+  </div>`;
+}
+
+function retakeTest(mode){
+  const prevQuestions = CURRENT_TEST.questions;
+  const prevAnswers = CURRENT_TEST.answers;
+  const prevResults = CURRENT_TEST.results;
+  let qs;
+  if (mode==="same") qs = prevQuestions;
+  else if (mode==="random") qs = shuffle(prevQuestions);
+  else if (mode==="incorrect") qs = prevQuestions.filter(q=>prevResults[q.id] && prevResults[q.id].isCorrect===false);
+  else if (mode==="unattempted") qs = prevQuestions.filter(q=>prevResults[q.id] && prevResults[q.id].attempted===false);
+  if (!qs || qs.length===0){ alert("No questions available for this option."); return; }
+  startTest(qs, { source:"retake", title:"Retake: "+CURRENT_TEST.title, durationSec: CURRENT_TEST.durationSec });
+}
+
+/* ======================= 13. REVIEW MISTAKES / MARKED ======================= */
+let LAST_COLLECTION = { qids: [], title: "" };
+
+function renderCollection(kind){
+  let qs = [];
+  let title = "";
+  if (kind==="mistakes"){
+    title = "Review Mistakes";
+    qs = ALL_QUESTIONS.filter(q=>{ const p = STORE.questionProgress[q.id]; return p && p.attempted && p.correct===false; });
+  } else {
+    title = "Marked Questions";
+    qs = ALL_QUESTIONS.filter(q=>STORE.markedQuestions.includes(q.id));
+  }
+  LAST_COLLECTION = { qids: qs.map(q=>q.id), title: title };
+  return `
+  <div class="section-title"><h2>${title}</h2></div>
+  ${qs.length===0 ? `<div class="empty">Nothing here yet.</div>` : `
+    <div class="filters">
+      <span class="chip selected" data-filter-collection="All">All</span>
+      <span class="chip" data-filter-collection="MCQ">MCQ</span>
+      <span class="chip" data-filter-collection="NAT">NAT</span>
+    </div>
+    <div id="collectionList">
+      ${qs.map(q=>`<div class="qreview" data-type="${q.type}"><div class="head"><strong>${q.topicName}</strong><span class="badge">${q.type}</span></div><div style="font-size:14px;">${escapeHtml(q.question)}</div></div>`).join("")}
+    </div>
+    <button class="btn" style="margin-top:16px;" onclick="practiceCollection()">Practice These (${qs.length})</button>
+  `}
+  `;
+}
+
+function practiceCollection(){
+  const qs = LAST_COLLECTION.qids.map(qById).filter(Boolean);
+  startTest(qs, { source:"collection", title: LAST_COLLECTION.title });
+}
+
+/* ======================= 14. HISTORY ======================= */
+function renderHistory(){
+  const attempts = STORE.attempts;
+  return `
+  <div class="section-title"><h2>Attempt History</h2></div>
+  ${attempts.length===0 ? `<div class="empty">No attempts yet. Start a topic test to see history here.</div>` : `
+  <div class="card">
+    <table>
+      <thead><tr><th>Date</th><th>Topic</th><th>Questions</th><th>Score</th><th>Accuracy</th><th>Time</th><th>Status</th></tr></thead>
+      <tbody>
+        ${attempts.map((a,i)=>`
+        <tr onclick="openHistory(${i})" style="cursor:pointer;">
+          <td>${new Date(a.date).toLocaleString()}</td>
+          <td>${a.topic}</td>
+          <td>${a.questionCount}</td>
+          <td>${fmt2(a.score)} / ${a.maxScore}</td>
+          <td>${pct(a.accuracy)}</td>
+          <td>${Math.floor(a.timeTakenSec/60)}m ${a.timeTakenSec%60}s</td>
+          <td>${a.status}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>
+  </div>`}
+  `;
+}
+
+function openHistory(i){ HISTORY_DETAIL_INDEX=i; go("historyDetail"); }
+
+function renderHistoryDetail(){
+  const a = STORE.attempts[HISTORY_DETAIL_INDEX];
+  if (!a) return `<div class="empty">Attempt not found.</div>`;
+  const snap = a.snapshot;
+  return `
+  <button class="btn secondary" onclick="go('history')">&larr; Back to History</button>
+  <div class="section-title"><h2>${a.topic} — ${new Date(a.date).toLocaleString()}</h2></div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="val">${fmt2(a.score)} / ${a.maxScore}</div><div class="lbl">Score</div></div>
+    <div class="stat-card"><div class="val">${pct(a.accuracy)}</div><div class="lbl">Accuracy</div></div>
+    <div class="stat-card"><div class="val">${a.questionCount}</div><div class="lbl">Questions</div></div>
+  </div>
+  ${snap.questionIds.map((qid,i)=>{
+    const q = qById(qid); if (!q) return "";
+    return renderQuestionReview(q, snap.results[qid], snap.answers[qid], i+1);
+  }).join("")}
+  `;
+}
+
+/* ======================= 15. SEARCH ======================= */
+function renderSearch(){
+  return `
+  <div class="section-title"><h2>Search Questions</h2></div>
+  <input type="text" id="searchInput" placeholder="Search by question text, topic, or type..." style="margin-bottom:20px;">
+  <div class="filters">
+    <span class="chip selected" data-sfilter="All">All</span>
+    <span class="chip" data-sfilter="MCQ">MCQ</span>
+    <span class="chip" data-sfilter="NAT">NAT</span>
+  </div>
+  <div id="searchResults"><div class="empty">Type to search across all ${ALL_QUESTIONS.length} questions.</div></div>
+  `;
+}
+
+function runSearch(){
+  const q = (document.getElementById("searchInput")?.value||"").toLowerCase().trim();
+  const activeFilter = document.querySelector("[data-sfilter].selected")?.dataset.sfilter || "All";
+  const resultsEl = document.getElementById("searchResults");
+  if (!q){ resultsEl.innerHTML = `<div class="empty">Type to search across all ${ALL_QUESTIONS.length} questions.</div>`; return; }
+  let matches = ALL_QUESTIONS.filter(qq=>{
+    if (activeFilter!=="All" && qq.type!==activeFilter) return false;
+    return qq.question.toLowerCase().includes(q) || qq.topicName.toLowerCase().includes(q) || qq.type.toLowerCase().includes(q) || String(qq.n).includes(q);
+  });
+  resultsEl.innerHTML = matches.length===0 ? `<div class="empty">No matches found.</div>` :
+    matches.slice(0,50).map(qq=>`<div class="qreview"><div class="head"><strong>${qq.topicName} • Q${qq.n}</strong><span class="badge">${qq.type}</span></div><div style="font-size:14px;">${escapeHtml(qq.question)}</div></div>`).join("");
+}
+
+/* ======================= 16. MODALS ======================= */
+function showModal(html){
+  let overlay = document.getElementById("modalOverlay");
+  if (!overlay){
+    overlay = document.createElement("div");
+    overlay.id = "modalOverlay";
+    overlay.className = "modal-overlay";
+    document.body.appendChild(overlay);
+  }
+  overlay.innerHTML = `<div class="modal">${html}</div>`;
+  overlay.style.display = "flex";
+}
+function closeModal(){ const o = document.getElementById("modalOverlay"); if (o) o.style.display="none"; }
+
+function showInfoModal(){
+  showModal(`
+    <h3>GATE-Style Marking Scheme</h3>
+    <p style="margin-bottom:6px;"><strong>MCQ — 1 Mark:</strong> Correct +1, Wrong −1/3, Unattempted 0</p>
+    <p style="margin-bottom:6px;"><strong>MCQ — 2 Marks:</strong> Correct +2, Wrong −2/3, Unattempted 0</p>
+    <p style="margin-bottom:6px;"><strong>MSQ:</strong> Full marks only if all correct options (and no incorrect ones) selected. No partial marking. No negative marking.</p>
+    <p style="margin-bottom:6px;"><strong>NAT:</strong> Full marks for correct value/range. No negative marking.</p>
+    <p style="margin-bottom:14px; font-size:12px;">This is a GATE-style implementation based on the official GATE pattern — not an official GATE examination system. Marks for this question set were not provided in the source data, so a configurable default of ${DEFAULT_MARKS} mark/question is applied.</p>
+    <div class="actions"><button class="btn" onclick="closeModal()">Got it</button></div>
+  `);
+}
+
+function showResetModal(){
+  showModal(`
+    <h3>Reset All Progress</h3>
+    <p>This will permanently remove your saved practice progress from this browser.</p>
+    <div class="actions">
+      <button class="btn secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn danger" onclick="doReset()">Reset Everything</button>
+    </div>
+  `);
+}
+function doReset(){ STORE = defaultStore(); saveStore(); closeModal(); go("dashboard"); }
+
+/* ======================= 17. EVENT WIRING ======================= */
+function attachHandlers(){
+  // nav
+  document.querySelectorAll("#navBar button").forEach(b=>{
+    b.onclick = ()=>go(b.dataset.view);
+  });
+
+  // dashboard topic cards
+  document.querySelectorAll(".start-topic-btn").forEach(b=>{
+    b.onclick = (e)=>{ e.stopPropagation(); ACTIVE_TOPIC_ID = b.dataset.topic; go("topic"); };
+  });
+  document.querySelectorAll(".topic-card").forEach(c=>{
+    c.onclick = ()=>{ ACTIVE_TOPIC_ID = c.dataset.topic; go("topic"); };
+  });
+
+  // topic config chips
+  ["cfgType","cfgMode","cfgTimer"].forEach(id=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.querySelectorAll(".chip").forEach(chip=>{
+      chip.onclick = ()=>{ el.querySelectorAll(".chip").forEach(c=>c.classList.remove("selected")); chip.classList.add("selected"); };
+    });
+  });
+  const startCfgBtn = document.getElementById("startCfgTestBtn");
+  if (startCfgBtn){
+    startCfgBtn.onclick = ()=>{
+      const t = topicById(ACTIVE_TOPIC_ID);
+      const type = document.querySelector("#cfgType .chip.selected").dataset.val;
+      const mode = document.querySelector("#cfgMode .chip.selected").dataset.val;
+      const timer = parseInt(document.querySelector("#cfgTimer .chip.selected").dataset.val,10);
+      let count = parseInt(document.getElementById("cfgCount").value,10) || t.questions.length;
+      let pool = t.questions.filter(q=> type==="All" || q.type===type);
+      if (mode==="Random") pool = shuffle(pool);
+      pool = pool.slice(0, Math.min(count, pool.length));
+      startTest(pool, { source:"topic", title:t.name, durationSec: timer });
+    };
+  }
+
+  // random config chips
+  const rndTopicsEl = document.getElementById("rndTopics");
+  if (rndTopicsEl){
+    rndTopicsEl.querySelectorAll(".chip").forEach(chip=>{
+      chip.onclick = ()=>{
+        if (chip.dataset.val==="all"){
+          rndTopicsEl.querySelectorAll(".chip").forEach(c=>c.classList.remove("selected"));
+          chip.classList.add("selected");
+        } else {
+          rndTopicsEl.querySelector('[data-val="all"]').classList.remove("selected");
+          chip.classList.toggle("selected");
+          const anySelected = [...rndTopicsEl.querySelectorAll(".chip")].some(c=>c.classList.contains("selected"));
+          if (!anySelected) rndTopicsEl.querySelector('[data-val="all"]').classList.add("selected");
+        }
+      };
+    });
+  }
+  ["rndType","rndTimer"].forEach(id=>{
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.querySelectorAll(".chip").forEach(chip=>{
+      chip.onclick = ()=>{ el.querySelectorAll(".chip").forEach(c=>c.classList.remove("selected")); chip.classList.add("selected"); };
+    });
+  });
+  const genBtn = document.getElementById("generateRndBtn");
+  if (genBtn){
+    genBtn.onclick = ()=>{
+      const selectedTopics = [...document.querySelectorAll("#rndTopics .chip.selected")].map(c=>c.dataset.val);
+      const type = document.querySelector("#rndType .chip.selected").dataset.val;
+      const timer = parseInt(document.querySelector("#rndTimer .chip.selected").dataset.val,10);
+      let count = parseInt(document.getElementById("rndCount").value,10) || 20;
+      let pool = ALL_QUESTIONS.filter(q=>{
+        const topicOk = selectedTopics.includes("all") || selectedTopics.includes(q.topicId);
+        const typeOk = type==="All" || q.type===type;
+        return topicOk && typeOk;
+      });
+      pool = shuffle(pool).slice(0, Math.min(count, pool.length));
+      startTest(pool, { source:"random", title:"Mixed Practice Test", durationSec: timer });
+    };
+  }
+
+  // collection filters
+  document.querySelectorAll("[data-filter-collection]").forEach(chip=>{
+    chip.onclick = ()=>{
+      document.querySelectorAll("[data-filter-collection]").forEach(c=>c.classList.remove("selected"));
+      chip.classList.add("selected");
+      const val = chip.dataset.filterCollection;
+      document.querySelectorAll("#collectionList .qreview").forEach(el=>{
+        el.style.display = (val==="All" || el.dataset.type===val) ? "" : "none";
+      });
+    };
+  });
+
+  // search
+  const searchInput = document.getElementById("searchInput");
+  if (searchInput) searchInput.oninput = runSearch;
+  document.querySelectorAll("[data-sfilter]").forEach(chip=>{
+    chip.onclick = ()=>{ document.querySelectorAll("[data-sfilter]").forEach(c=>c.classList.remove("selected")); chip.classList.add("selected"); runSearch(); };
+  });
+
+  if (CURRENT_TEST && CURRENT_TEST.durationSec>0 && VIEW==="test") updateTimerUI();
+}
+
+/* ======================= 18. THEME / INFO / TOP-LEVEL BUTTONS ======================= */
+document.getElementById("themeBtn").onclick = ()=>{
+  STORE.theme = STORE.theme==="dark" ? "light" : "dark";
+  document.body.setAttribute("data-theme", STORE.theme);
+  saveStore();
+};
+document.getElementById("infoBtn").onclick = showInfoModal;
+
+/* mark question from within a running test (used by review pages / palette longpress could be added; exposing globally) */
+function markFromReview(qid){
+  const idx = STORE.markedQuestions.indexOf(qid);
+  if (idx>-1) STORE.markedQuestions.splice(idx,1); else STORE.markedQuestions.push(qid);
+  saveStore(); render();
+}
+
+/* Reset button injected into dashboard footer area via delegated click (added below nav for convenience) */
+(function addResetButton(){
+  const navBar = document.getElementById("navBar");
+  const resetBtn = document.createElement("button");
+  resetBtn.textContent = "Reset";
+  resetBtn.onclick = showResetModal;
+  navBar.appendChild(resetBtn);
+})();
+
+/* ======================= 19. INIT ======================= */
+document.body.setAttribute("data-theme", STORE.theme);
+render();
+</script>
+</body>
+</html>
